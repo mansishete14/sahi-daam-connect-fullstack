@@ -1,0 +1,484 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SAHI DAAM CONNECT API",
+    "version": "1.0.0",
+    "description": "REST API for SAHI DAAM (\"Har Fasal, Sahi Daam\") — smart agricultural procurement platform covering unified booking (APP, HELPLINE, IVR), live queues, AI slot & centre recommendations, GPS check-in, demo market prices, government store catalogue, and admin/government analytics.",
+    "license": { "name": "MIT" }
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Local development server" }
+  ],
+  "tags": [
+    { "name": "Health", "description": "Liveness and database readiness" },
+    { "name": "Auth", "description": "Farmer OTP login/registration and staff JWT authentication" },
+    { "name": "Centres", "description": "Procurement centres, AI recommendations, slots, and rerouting" },
+    { "name": "Bookings", "description": "Unified APP/HELPLINE/IVR booking, lookup, GPS check-in, and queue management" },
+    { "name": "Prices", "description": "Demo APMC crop prices and 7-day trends" },
+    { "name": "Store", "description": "Government-approved agricultural store catalogue" },
+    { "name": "Analytics", "description": "Admin dashboard KPIs, congestion forecast, and government overview" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "details": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "BookingCreateRequest": {
+        "type": "object",
+        "required": ["farmerName", "mobile", "crop", "quantity", "centreId", "slotTime"],
+        "properties": {
+          "farmerName": { "type": "string", "minLength": 2, "maxLength": 80, "example": "Ramesh Patil" },
+          "mobile": { "type": "string", "pattern": "^[0-9]{10}$", "example": "9822041007" },
+          "village": { "type": "string", "example": "Khapa" },
+          "crop": { "type": "string", "example": "Soybean" },
+          "quantity": { "type": "number", "minimum": 0.5, "maximum": 500, "example": 18 },
+          "vehicleType": { "type": "string", "enum": ["tractor", "pickup", "truck", "bullock"], "example": "tractor" },
+          "centreId": { "type": "string", "example": "c-b" },
+          "bookingDate": { "type": "string", "format": "date", "example": "2026-12-27" },
+          "slotTime": { "type": "string", "example": "11:30 AM" },
+          "source": { "type": "string", "enum": ["APP", "HELPLINE", "IVR"], "default": "APP" }
+        }
+      },
+      "BookingUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "ARRIVED", "RECEIVED", "COMPLETED", "CANCELLED"] },
+          "qualityStatus": { "type": "string", "enum": ["PENDING", "PASSED", "FAILED"] },
+          "paymentStatus": { "type": "string", "enum": ["PENDING", "PROCESSING", "PAID"] },
+          "weightQtl": { "type": "number", "minimum": 0, "maximum": 500, "nullable": true },
+          "paymentAmount": { "type": "number", "minimum": 0, "nullable": true },
+          "slotTime": { "type": "string" },
+          "bookingDate": { "type": "string", "format": "date" },
+          "centreId": { "type": "string" },
+          "notes": { "type": "string", "maxLength": 300, "nullable": true }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health and PostgreSQL readiness check",
+        "responses": {
+          "200": { "description": "Service and database healthy" },
+          "503": { "description": "Database unreachable" }
+        }
+      }
+    },
+    "/api/auth/farmer/otp/request": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Request a farmer login OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mobile"],
+                "properties": { "mobile": { "type": "string", "example": "9822041007" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OTP sent (or skipped in dev without SMS provider)" },
+          "400": { "description": "Validation error" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/auth/farmer/otp/verify": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify OTP and issue a farmer JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mobile", "otp"],
+                "properties": {
+                  "mobile": { "type": "string", "example": "9822041007" },
+                  "otp": { "type": "string", "example": "1234" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JWT issued with registration flag and farmer profile" },
+          "401": { "description": "Invalid or expired OTP" }
+        }
+      }
+    },
+    "/api/auth/farmer/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Create or update farmer profile and issue JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "mobile"],
+                "properties": {
+                  "name": { "type": "string", "example": "Ramesh Patil" },
+                  "mobile": { "type": "string", "example": "9822041007" },
+                  "village": { "type": "string", "example": "Khapa" },
+                  "district": { "type": "string", "example": "Nagpur" },
+                  "state": { "type": "string", "default": "Maharashtra" },
+                  "landAreaAcres": { "type": "number", "example": 4.5 },
+                  "crops": { "type": "array", "items": { "type": "string" }, "example": ["soybean", "cotton"] },
+                  "vehicleType": { "type": "string", "enum": ["tractor", "pickup", "truck", "bullock"] },
+                  "preferredCentreId": { "type": "string", "example": "c-a" },
+                  "language": { "type": "string", "enum": ["mr", "hi", "en"], "default": "mr" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Farmer profile saved and JWT issued" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+    "/api/auth/staff/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Staff login (admin or centre operator)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "format": "password" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JWT issued with staff user details" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/auth/staff/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Create staff account (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password", "fullName", "role"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 8 },
+                  "fullName": { "type": "string" },
+                  "role": { "type": "string", "enum": ["admin", "operator"] },
+                  "centreId": { "type": "string", "nullable": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Staff user created" },
+          "401": { "description": "Unauthenticated" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Get current authenticated farmer or staff profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Authenticated profile" },
+          "401": { "description": "Unauthenticated" }
+        }
+      }
+    },
+    "/api/centres": {
+      "get": {
+        "tags": ["Centres"],
+        "summary": "List procurement centres with live queue, wait time, and load status",
+        "parameters": [
+          { "name": "includeInactive", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": { "200": { "description": "List of centres" } }
+      }
+    },
+    "/api/centres/recommend": {
+      "get": {
+        "tags": ["Centres"],
+        "summary": "Rank centres by distance + expected wait time",
+        "parameters": [
+          { "name": "lat", "in": "query", "schema": { "type": "number" } },
+          { "name": "lng", "in": "query", "schema": { "type": "number" } }
+        ],
+        "responses": { "200": { "description": "Recommended centre and full ranked list" } }
+      }
+    },
+    "/api/centres/{id}": {
+      "get": {
+        "tags": ["Centres"],
+        "summary": "Get single centre details",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Centre details" },
+          "404": { "description": "Centre not found" }
+        }
+      },
+      "patch": {
+        "tags": ["Centres"],
+        "summary": "Update centre status, maintenance reason, or capacity (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isActive": { "type": "boolean" },
+                  "maintenanceReason": { "type": "string", "nullable": true },
+                  "lanes": { "type": "integer", "minimum": 1 },
+                  "capacityPerHour": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Centre updated" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/api/centres/{id}/slots": {
+      "get": {
+        "tags": ["Centres"],
+        "summary": "Get slot load estimates and AI recommended slot",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Recommended slot and all scored candidates" } }
+      }
+    },
+    "/api/centres/{id}/reroute": {
+      "get": {
+        "tags": ["Centres"],
+        "summary": "Compute emergency rerouting plan to an open alternate centre",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "farmers", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": { "200": { "description": "Reroute plan" } }
+      }
+    },
+    "/api/bookings": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Create a unified booking (APP, HELPLINE, or IVR)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BookingCreateRequest" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Booking created with token, ahead count, and estimated wait" },
+          "400": { "description": "Validation error or invalid centre" },
+          "409": { "description": "Selected centre is unavailable" }
+        }
+      },
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "List/filter bookings (staff only; operators scoped to assigned centre)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "centreId", "in": "query", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "source", "in": "query", "schema": { "type": "string", "enum": ["APP", "HELPLINE", "IVR"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated booking list" },
+          "401": { "description": "Unauthenticated" },
+          "403": { "description": "Staff role required" }
+        }
+      }
+    },
+    "/api/bookings/lookup": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Lookup booking by token number (SD-001) or 10-digit mobile",
+        "parameters": [
+          { "name": "query", "in": "query", "required": true, "schema": { "type": "string" }, "example": "SD-008" }
+        ],
+        "responses": { "200": { "description": "Lookup result with ahead count and wait estimate" } }
+      }
+    },
+    "/api/bookings/{tokenNo}/checkin": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "GPS proximity check-in for a booking token",
+        "parameters": [{ "name": "tokenNo", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["lat", "lng"],
+                "properties": {
+                  "lat": { "type": "number", "example": 21.1458 },
+                  "lng": { "type": "number", "example": 79.0882 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Check-in successful" },
+          "400": { "description": "Outside allowed check-in radius" },
+          "404": { "description": "Token not found" }
+        }
+      }
+    },
+    "/api/bookings/{tokenNo}/reroute": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Move an active booking to another procurement centre",
+        "parameters": [{ "name": "tokenNo", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["targetCentreId"],
+                "properties": {
+                  "targetCentreId": { "type": "string", "example": "c-b" },
+                  "slotTime": { "type": "string", "example": "11:30 AM" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Booking moved" } }
+      }
+    },
+    "/api/bookings/{id}": {
+      "patch": {
+        "tags": ["Bookings"],
+        "summary": "Update booking status, quality, weight, or payment (staff only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BookingUpdateRequest" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Booking updated" },
+          "403": { "description": "Forbidden for this centre" }
+        }
+      },
+      "delete": {
+        "tags": ["Bookings"],
+        "summary": "Delete a booking (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Booking deleted" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/api/prices": {
+      "get": {
+        "tags": ["Prices"],
+        "summary": "Get demo APMC crop prices",
+        "parameters": [
+          { "name": "crop", "in": "query", "schema": { "type": "string" } },
+          { "name": "district", "in": "query", "schema": { "type": "string" } },
+          { "name": "market", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Prices labelled as Demo Market Data" } }
+      }
+    },
+    "/api/prices/{crop}/trend": {
+      "get": {
+        "tags": ["Prices"],
+        "summary": "Get 7-day demo price trend for a crop",
+        "parameters": [{ "name": "crop", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "7-day trend array" },
+          "404": { "description": "Crop trend not found" }
+        }
+      }
+    },
+    "/api/store/products": {
+      "get": {
+        "tags": ["Store"],
+        "summary": "List government-approved agricultural input products",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "crop", "in": "query", "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Catalogue products" } }
+      }
+    },
+    "/api/analytics/admin": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Procurement centre KPIs and hourly congestion forecast (staff only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "centreId", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Centre stats and congestion forecast" } }
+      }
+    },
+    "/api/analytics/gov": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "District/government overview across all centres (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "District aggregates and crop distribution" } }
+      }
+    }
+  }
+}

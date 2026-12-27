@@ -1,0 +1,379 @@
+﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Brand } from "@/components/Brand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤²à¥‰à¤—à¤¿à¤¨ â€” SAHI DAAM Admin Portal Sign In" },
+      {
+        name: "description",
+        content:
+          "Secure sign in for SAHI DAAM procurement centre operators and administrators managing the unified booking queue.",
+      },
+      { property: "og:title", content: "à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤²à¥‰à¤—à¤¿à¤¨ â€” SAHI DAAM" },
+      {
+        property: "og:description",
+        content: "Staff sign in for the unified SAHI DAAM admin portal.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (mode === "in") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        navigate({ to: "/portal" });
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/portal` },
+        });
+        if (error) throw error;
+        toast.success("à¤–à¤¾à¤¤à¥‡ à¤¤à¤¯à¤¾à¤° à¤à¤¾à¤²à¥‡. à¤†à¤¤à¤¾ à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¤¾.");
+        setMode("in");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "à¤²à¥‰à¤—à¤¿à¤¨ à¤¹à¥‹à¤Š à¤¶à¤•à¤²à¥‡ à¤¨à¤¾à¤¹à¥€");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="field-grain min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-md px-5 pb-16 pt-6">
+        <div className="flex items-center justify-between">
+          <Brand size="sm" />
+          <Button asChild variant="ghost" size="sm" className="rounded-2xl">
+            <Link to="/">
+              <ArrowLeft className="size-4" /> à¤®à¤¾à¤—à¥‡
+            </Link>
+          </Button>
+        </div>
+
+        <div className="mt-8 text-center">
+          <div className="mx-auto grid size-20 place-items-center rounded-4xl bg-primary text-primary-foreground shadow-lift">
+            <LockKeyhole className="size-10" />
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-extrabold">à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤ªà¥‹à¤°à¥à¤Ÿà¤²</h1>
+          <p className="text-sm font-semibold text-primary">Admin / Operator Sign In</p>
+        </div>
+
+        <form onSubmit={submit} className="surface-card mt-6 space-y-4 p-5">
+          <div className="space-y-2">
+            <Label htmlFor="email" className="text-sm font-bold">
+              à¤ˆà¤®à¥‡à¤² / Email
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-14 rounded-2xl text-base"
+              placeholder="operator@centre.gov.in"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-sm font-bold">
+              à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ / Password
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-14 rounded-2xl text-base"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+            />
+          </div>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={busy}
+            className="h-14 w-full rounded-2xl text-base font-bold"
+          >
+            {mode === "in" ? "à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¤¾" : "à¤–à¤¾à¤¤à¥‡ à¤¤à¤¯à¤¾à¤° à¤•à¤°à¤¾"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full rounded-2xl font-semibold"
+            onClick={() => setMode(mode === "in" ? "up" : "in")}
+          >
+            {mode === "in" ? "à¤¨à¤µà¥€à¤¨ à¤•à¤°à¥à¤®à¤šà¤¾à¤°à¥€ à¤–à¤¾à¤¤à¥‡ à¤¤à¤¯à¤¾à¤° à¤•à¤°à¤¾" : "à¤†à¤§à¥€à¤š à¤–à¤¾à¤¤à¥‡ à¤†à¤¹à¥‡? à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¤¾"}
+          </Button>
+          <p className="flex items-start gap-2 text-xs text-muted-foreground">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+            à¤ªà¤¹à¤¿à¤²à¥‡ à¤–à¤¾à¤¤à¥‡ à¤ªà¥à¤°à¤¶à¤¾à¤¸à¤• (admin) à¤¹à¥‹à¤¤à¥‡, à¤¨à¤‚à¤¤à¤°à¤šà¥€ à¤–à¤¾à¤¤à¥€ à¤‘à¤ªà¤°à¥‡à¤Ÿà¤° à¤¹à¥‹à¤¤à¤¾à¤¤.
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Brand } from "@/components/Brand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useStore, type FarmerProfile } from "@/lib/app-store";
+import { CENTRES, CROPS, DISTRICTS, STATES, VEHICLES, type CropId } from "@/lib/demo-data";
+import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/register")({
+  head: () => ({
+    meta: [
+      { title: "New Farmer Registration â€” SAHI DAAM" },
+      {
+        name: "description",
+        content:
+          "Register as a farmer on SAHI DAAM with your village, crops, land area and preferred procurement centre.",
+      },
+      { property: "og:title", content: "New Farmer Registration â€” SAHI DAAM" },
+      {
+        property: "og:description",
+        content: "Simple farmer registration for smart procurement slot booking.",
+      },
+    ],
+  }),
+  component: RegisterPage,
+});
+
+function RegisterPage() {
+  const { register } = useStore();
+  const { lang } = useI18n();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState<FarmerProfile>({
+    name: "",
+    mobile: "",
+    village: "",
+    district: "Nagpur",
+    state: "Maharashtra",
+    crops: ["soybean"],
+    landArea: "",
+    centreId: "c-a",
+    vehicle: "Tractor Trolley",
+  });
+
+  const set = <K extends keyof FarmerProfile>(k: K, v: FarmerProfile[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  const toggleCrop = (id: CropId) =>
+    setForm((f) => ({
+      ...f,
+      crops: f.crops.includes(id) ? f.crops.filter((c) => c !== id) : [...f.crops, id],
+    }));
+
+  const submit = () => {
+    if (!form.name.trim() || form.mobile.replace(/\D/g, "").length !== 10) {
+      toast.error("Farmer name and a valid 10-digit mobile number are required");
+      return;
+    }
+    if (form.crops.length === 0) {
+      toast.error("Select at least one crop");
+      return;
+    }
+    register(form);
+    toast.success("Registration complete â€” welcome to SAHI DAAM");
+    navigate({ to: "/app" });
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-md px-5 pb-16 pt-6">
+      <div className="flex items-center gap-3">
+        <Link
+          to="/"
+          className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-card"
+          aria-label="Back"
+        >
+          <ArrowLeft className="size-5" />
+        </Link>
+        <Brand size="sm" />
+      </div>
+
+      <h1 className="mt-6 font-display text-3xl font-extrabold">à¤¨à¤µà¥€à¤¨ à¤¶à¥‡à¤¤à¤•à¤°à¥€ à¤¨à¥‹à¤‚à¤¦à¤£à¥€</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        à¤«à¤•à¥à¤¤ à¤à¤•à¤¦à¤¾ à¤®à¤¾à¤¹à¤¿à¤¤à¥€ à¤­à¤°à¤¾ â€” à¤ªà¥à¤¢à¤šà¥à¤¯à¤¾ à¤µà¥‡à¤³à¥€ à¤¥à¥‡à¤Ÿ OTP à¤¨à¥‡ à¤²à¥‰à¤—à¤¿à¤¨.
+      </p>
+
+      <div className="surface-card mt-6 space-y-5 p-5">
+        <Field label="Farmer Name / à¤¶à¥‡à¤¤à¤•à¤±à¥à¤¯à¤¾à¤šà¥‡ à¤¨à¤¾à¤µ">
+          <Input
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder="Ramesh Patil"
+            className="h-13 rounded-2xl text-base"
+          />
+        </Field>
+
+        <Field label="Mobile Number / à¤®à¥‹à¤¬à¤¾à¤ˆà¤² à¤¨à¤‚à¤¬à¤°">
+          <Input
+            value={form.mobile}
+            inputMode="numeric"
+            onChange={(e) => set("mobile", e.target.value)}
+            placeholder="98220 41007"
+            className="h-13 rounded-2xl text-base"
+          />
+        </Field>
+
+        <Field label="Village / à¤—à¤¾à¤µ">
+          <Input
+            value={form.village}
+            onChange={(e) => set("village", e.target.value)}
+            placeholder="Kalmeshwar"
+            className="h-13 rounded-2xl text-base"
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="District">
+            <Select value={form.district} onValueChange={(v) => set("district", v)}>
+              <SelectTrigger className="h-13 rounded-2xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DISTRICTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="State">
+            <Select value={form.state} onValueChange={(v) => set("state", v)}>
+              <SelectTrigger className="h-13 rounded-2xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+
+        <Field label="Crops / à¤ªà¤¿à¤•à¥‡ (à¤à¤•à¤¾à¤ªà¥‡à¤•à¥à¤·à¤¾ à¤œà¤¾à¤¸à¥à¤¤ à¤¨à¤¿à¤µà¤¡à¥‚ à¤¶à¤•à¤¤à¤¾)">
+          <div className="grid grid-cols-2 gap-2">
+            {CROPS.map((c) => {
+              const active = form.crops.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => toggleCrop(c.id)}
+                  className={cn(
+                    "flex items-center gap-2 rounded-2xl border px-3 py-3 text-left text-sm font-semibold transition-colors",
+                    active
+                      ? "border-primary bg-primary-soft text-primary"
+                      : "border-border bg-card text-foreground",
+                  )}
+                >
+                  <span className="text-lg" aria-hidden>
+                    {c.emoji}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{c[lang]}</span>
+                  {active && <Check className="size-4 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+
+        <Field label="Land Area / à¤œà¤®à¥€à¤¨ à¤•à¥à¤·à¥‡à¤¤à¥à¤°">
+          <Input
+            value={form.landArea}
+            onChange={(e) => set("landArea", e.target.value)}
+            placeholder="4.5 acres"
+            className="h-13 rounded-2xl text-base"
+          />
+        </Field>
+
+        <Field label="Preferred Procurement Centre">
+          <Select value={form.centreId} onValueChange={(v) => set("centreId", v)}>
+            <SelectTrigger className="h-13 rounded-2xl">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CENTRES.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field label="Vehicle Type / à¤µà¤¾à¤¹à¤¨">
+          <Select value={form.vehicle} onValueChange={(v) => set("vehicle", v)}>
+            <SelectTrigger className="h-13 rounded-2xl">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {VEHICLES.map((v) => (
+                <SelectItem key={v.id} value={v.label}>
+                  {v.label} Â· {v.capacity}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Button size="lg" className="h-14 w-full rounded-2xl text-base font-bold" onClick={submit}>
+          à¤¨à¥‹à¤‚à¤¦à¤£à¥€ à¤ªà¥‚à¤°à¥à¤£ à¤•à¤°à¤¾ <ArrowRight className="size-5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <Label className="text-sm font-bold">{label}</Label>
+      {children}
+    </div>
+  );
+}

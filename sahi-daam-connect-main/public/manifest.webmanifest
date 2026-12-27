@@ -1,0 +1,32 @@
+{
+  "name": "SAHI DAAM — Har Fasal, Sahi Daam",
+  "short_name": "SAHI DAAM",
+  "description": "AI-assisted smart agricultural procurement: slots, live queue, crop prices, procurement progress and payments for Maharashtra farmers.",
+  "lang": "mr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF9F2",
+  "theme_color": "#5AA469",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

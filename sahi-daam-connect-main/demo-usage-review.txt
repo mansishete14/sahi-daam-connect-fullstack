@@ -1,0 +1,234 @@
+﻿src\lib\booking-shared.ts:1: import { CENTRES } from "./demo-data";
+src\lib\booking-shared.ts:3: export type BookingSource = "APP" | "HELPLINE" | "IVR";
+src\lib\booking-shared.ts:4: export type BookingState =
+src\lib\booking-shared.ts:17: farmer_name: string;
+src\lib\booking-shared.ts:19: farmer_id: string | null;
+src\lib\booking-shared.ts:27: source: BookingSource;
+src\lib\booking-shared.ts:29: status: BookingState;
+src\lib\booking-shared.ts:37: export const BOOKING_SOURCES: BookingSource[] = ["APP", "HELPLINE", "IVR"];
+src\lib\booking-shared.ts:38: export const BOOKING_STATES: BookingState[] = [
+src\lib\booking-shared.ts:49: export const SOURCE_META: Record<BookingSource, { icon: string; label: string }> = {
+src\lib\booking-shared.ts:55: export const STATUS_LABEL: Record<BookingState, string> = {
+src\lib\booking-shared.ts:76: export const CENTRE_OPTIONS = CENTRES.map((c) => ({ id: c.id, name: c.name }));
+src\lib\bookings.functions.ts:9: * the SAME `bookings` table, so there is exactly one token series and one
+src\lib\bookings.functions.ts:16: farmerName: z.string().trim().min(2).max(80),
+src\lib\bookings.functions.ts:22: farmerId: z.string().trim().max(40).optional().nullable(),
+src\lib\bookings.functions.ts:56: /** Public: used by the farmer app, the helpline desk and the IVR flow. */
+src\lib\bookings.functions.ts:65: .from("bookings")
+src\lib\bookings.functions.ts:67: farmer_name: data.farmerName,
+src\lib\bookings.functions.ts:69: farmer_id: data.farmerId ?? null,
+src\lib\bookings.functions.ts:85: .from("bookings")
+src\lib\bookings.functions.ts:118: .from("bookings")
+src\lib\bookings.functions.ts:120: "token_no, farmer_name, village, crop, quantity, centre_name, booking_date, slot_time, queue_position, status, quality_status, weight_qtl, payment_status, centre_id, source",
+src\lib\bookings.functions.ts:133: .from("bookings")
+src\lib\bookings.functions.ts:144: export const listBookings = createServerFn({ method: "GET" })
+src\lib\bookings.functions.ts:148: .from("bookings")
+src\lib\bookings.functions.ts:204: .from("bookings")
+src\lib\bookings.functions.ts:213: /** Staff only: create a booking on a farmer's behalf, with explicit source. */
+src\lib\bookings.functions.ts:219: .from("bookings")
+src\lib\bookings.functions.ts:221: farmer_name: data.farmerName,
+src\lib\bookings.functions.ts:223: farmer_id: data.farmerId ?? null,
+src\lib\demo-data.ts:2: * Demo/mock data for the SAHI DAAM prototype.
+src\lib\demo-data.ts:45: export const CENTRES: Centre[] = [
+src\lib\demo-data.ts:100: export const FARMER = {
+src\lib\demo-data.ts:101: name: "Ramesh Patil",
+src\lib\demo-data.ts:274: /* ---------- Admin / Government analytics demo data ---------- */
+src\lib\demo-data.ts:277: registeredFarmers: 186,
+src\lib\demo-data.ts:278: todayBookings: 94,
+src\lib\demo-data.ts:287: farmer: string;
+src\lib\demo-data.ts:297: { token: 38, farmer: "Sunil Deshmukh", village: "Kalmeshwar", crop: "Soybean", qty: 22, vehicle: "Tractor", slot: "9:30 AM", status: "Serving" },
+src\lib\demo-data.ts:298: { token: 39, farmer: "Anita Wankhede", village: "Saoner", crop: "Cotton", qty: 14, vehicle: "Pickup", slot: "9:45 AM", status: "Processing" },
+src\lib\demo-data.ts:299: { token: 40, farmer: "Prakash Gawande", village: "Hingna", crop: "Soybean", qty: 19, vehicle: "Tractor", slot: "10:00 AM", status: "Checked In" },
+src\lib\demo-data.ts:300: { token: 41, farmer: "Vaishali Kale", village: "Katol", crop: "Wheat", qty: 11, vehicle: "Pickup", slot: "10:00 AM", status: "Checked In" },
+src\lib\demo-data.ts:301: { token: 42, farmer: "Devidas Thakre", village: "Narkhed", crop: "Rice", qty: 25, vehicle: "Truck", slot: "10:15 AM", status: "Waiting" },
+src\lib\demo-data.ts:302: { token: 43, farmer: "Manoj Bhoyar", village: "Umred", crop: "Soybean", qty: 16, vehicle: "Tractor", slot: "10:15 AM", status: "Waiting" },
+src\lib\demo-data.ts:303: { token: 44, farmer: "Shalini Raut", village: "Mouda", crop: "Maize", qty: 9, vehicle: "Bullock Cart", slot: "10:30 AM", status: "Waiting" },
+src\lib\demo-data.ts:304: { token: 45, farmer: "Gopal Chavan", village: "Parseoni", crop: "Cotton", qty: 21, vehicle: "Tractor", slot: "10:30 AM", status: "Waiting" },
+src\lib\demo-data.ts:305: { token: 46, farmer: "Nitin Ingle", village: "Kuhi", crop: "Soybean", qty: 13, vehicle: "Pickup", slot: "10:30 AM", status: "Waiting" },
+src\lib\demo-data.ts:306: { token: 47, farmer: "Ramesh Patil", village: "Kalmeshwar", crop: "Soybean", qty: 18, vehicle: "Tractor", slot: "10:30 AM", status: "Waiting" },
+src\lib\demo-data.ts:320: { day: "Mon", quintals: 1240, farmers: 62 },
+src\lib\demo-data.ts:321: { day: "Tue", quintals: 1580, farmers: 78 },
+src\lib\demo-data.ts:322: { day: "Wed", quintals: 1420, farmers: 71 },
+src\lib\demo-data.ts:323: { day: "Thu", quintals: 1890, farmers: 94 },
+src\lib\demo-data.ts:324: { day: "Fri", quintals: 2050, farmers: 102 },
+src\lib\demo-data.ts:325: { day: "Sat", quintals: 1760, farmers: 88 },
+src\lib\demo-data.ts:326: { day: "Sun", quintals: 980, farmers: 47 },
+src\lib\demo-data.ts:360: export const GOV_CENTRES = [
+src\lib\demo-data.ts:368: totalFarmers: "12,480",
+src\lib\demo-data.ts:369: totalCentres: 24,
+src\lib\demo-data.ts:394: a: "Soybean ka aaj ka demo bhav ₹5,250 prati quintal hai, kal se 0.8% kam.",
+src\components\BookingForm.tsx:13: type BookingSource,
+src\components\BookingForm.tsx:18: farmerName: string;
+src\components\BookingForm.tsx:20: farmerId: string;
+src\components\BookingForm.tsx:27: source: BookingSource;
+src\components\BookingForm.tsx:30: export function emptyBookingValues(source: BookingSource = "HELPLINE"): BookingFormValues {
+src\components\BookingForm.tsx:32: farmerName: "",
+src\components\BookingForm.tsx:34: farmerId: "",
+src\components\BookingForm.tsx:52: defaultSource?: BookingSource;
+src\components\BookingForm.tsx:69: <Field label="शेतकऱ्याचे नाव / Farmer name">
+src\components\BookingForm.tsx:72: value={v.farmerName}
+src\components\BookingForm.tsx:73: onChange={(e) => set({ farmerName: e.target.value })}
+src\components\BookingForm.tsx:90: <Field label="शेतकरी आयडी / Farmer ID">
+src\components\BookingForm.tsx:92: value={v.farmerId}
+src\components\BookingForm.tsx:93: onChange={(e) => set({ farmerId: e.target.value })}
+src\components\DesktopShell.tsx:30: Farmer App
+src\components\LoadBadge.tsx:1: import type { Load } from "@/lib/demo-data";
+src\components\VoiceAssistant.tsx:7: import { VOICE_QA } from "@/lib/demo-data";
+src\components\VoiceAssistant.tsx:11: type Msg = { role: "farmer" | "assistant"; text: string };
+src\components\VoiceAssistant.tsx:13: /** Floating mic button — present on every farmer screen. */
+src\components\VoiceAssistant.tsx:45: setMessages((m) => [...m, { role: "farmer", text: q }]);
+src\components\VoiceAssistant.tsx:100: m.role === "farmer"
+src\lib\app-store.tsx:11: import { CENTRES, FARMER, type CropId } from "./demo-data";
+src\lib\app-store.tsx:14: * Prototype application state. All mutations are local/mock so the flows are
+src\lib\app-store.tsx:30: export type FarmerProfile = {
+src\lib\app-store.tsx:46: register: (p: FarmerProfile) => void;
+src\lib\app-store.tsx:47: profile: FarmerProfile;
+src\lib\app-store.tsx:73: centre: (typeof CENTRES)[number];
+src\lib\app-store.tsx:87: const DEFAULT_PROFILE: FarmerProfile = {
+src\lib\app-store.tsx:88: name: "Farmer",
+src\lib\app-store.tsx:89: mobile: FARMER.mobile,
+src\lib\app-store.tsx:90: village: FARMER.village,
+src\lib\app-store.tsx:91: district: FARMER.district,
+src\lib\app-store.tsx:92: state: FARMER.state,
+src\lib\app-store.tsx:93: crops: FARMER.crops,
+src\lib\app-store.tsx:94: landArea: FARMER.landArea,
+src\lib\app-store.tsx:95: centreId: FARMER.centreId,
+src\lib\app-store.tsx:96: vehicle: FARMER.vehicle,
+src\lib\app-store.tsx:103: const [profile, setProfile] = useState<FarmerProfile>(DEFAULT_PROFILE);
+src\lib\app-store.tsx:123: const centre = CENTRES.find((c) => c.id === booking.centreId) ?? CENTRES[0]!;
+src\lib\app-store.tsx:126: setProfile((p) => ({ ...p, name: "Farmer", mobile }));
+src\lib\i18n.tsx:27: "auth.newFarmer": "New Farmer Registration",
+src\lib\i18n.tsx:28: "auth.demoHint": "Demo prototype — any 10-digit number and OTP 1234 works.",
+src\lib\i18n.tsx:65: "prices.demo": "Demo Market Data",
+src\lib\i18n.tsx:100: "auth.newFarmer": "नया किसान पंजीकरण",
+src\lib\i18n.tsx:101: "auth.demoHint": "डेमो प्रोटोटाइप — कोई भी 10 अंकों का नंबर और OTP 1234 चलेगा।",
+src\lib\i18n.tsx:138: "prices.demo": "डेमो बाजार डेटा",
+src\lib\i18n.tsx:173: "auth.newFarmer": "नवीन शेतकरी नोंदणी",
+src\lib\i18n.tsx:174: "auth.demoHint": "डेमो प्रोटोटाइप — कोणताही १० अंकी नंबर आणि OTP 1234 चालेल.",
+src\lib\i18n.tsx:211: "prices.demo": "डेमो बाजार माहिती",
+src\routes\admin.tsx:52: import { ADMIN_STATS, CONGESTION_FORECAST, QUEUE_ROWS, type QueueRow } from "@/lib/demo-data";
+src\routes\admin.tsx:62: "Manage the live token queue, check farmers in, record weights and approve procurement with AI congestion forecasts.",
+src\routes\admin.tsx:67: content: "Live queue management and AI congestion prediction for procurement centres.",
+src\routes\admin.tsx:98: toast.error("No farmers left in the queue");
+src\routes\admin.tsx:111: toast.success(`Now serving token #${next.token} — ${next.farmer}`);
+src\routes\admin.tsx:114: const openFarmer = (r: QueueRow) => {
+src\routes\admin.tsx:128: Nagpur · Capacity 25 farmers/hour · {slotOpen ? "Slots open" : "Slots closed"}
+src\routes\admin.tsx:133: <ArrowRight className="size-4" /> Call Next Farmer
+src\routes\admin.tsx:140: toast.success(slotOpen ? "Slot closed for new bookings" : "Slot reopened");
+src\routes\admin.tsx:149: <StatTile label="Registered Farmers" value={ADMIN_STATS.registeredFarmers} icon={<Users className="size-4" />} />
+src\routes\admin.tsx:150: <StatTile label="Today's Bookings" value={ADMIN_STATS.todayBookings} icon={<CalendarClock className="size-4" />} />
+src\routes\admin.tsx:181: onClick={() => openFarmer(r)}
+src\routes\admin.tsx:197: <Mini label="Expected farmers" value="42" />
+src\routes\admin.tsx:209: “Shift 12 farmers to Centre B.” — Wardha Centre: queue 7, expected wait 24 min.
+src\routes\admin.tsx:214: onClick={() => toast.success("Re-routing request sent to 12 farmers")}
+src\routes\admin.tsx:225: <Line type="monotone" dataKey="expected" stroke="var(--chart-4)" strokeWidth={3} name="Expected farmers" />
+src\routes\admin.tsx:244: <TableHead>Farmer</TableHead>
+src\routes\admin.tsx:256: <TableRow key={r.token} className="cursor-pointer" onClick={() => openFarmer(r)}>
+src\routes\admin.tsx:258: <TableCell className="font-semibold">{r.farmer}</TableCell>
+src\routes\admin.tsx:323: <Bar dataKey="expected" name="Expected farmers" fill="var(--chart-4)" radius={[8, 8, 0, 0]} />
+src\routes\admin.tsx:337: {open.farmer} · Token #{open.token}
+src\routes\admin.tsx:389: `Payment of ₹${(open.qty * 5250).toLocaleString("en-IN")} generated for ${open.farmer}`,
+src\routes\admin.tsx:419: Procurement complete. Payment record generated and shared with the farmer.
+src\routes\app.alert.tsx:5: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.alert.tsx:17: "SAHI DAAM tells farmers exactly when to start their journey so they arrive just before their token is called.",
+src\routes\app.alert.tsx:65: onClick={() => toast.success("Opening navigation to " + centre.name + " (demo)")}
+src\routes\app.booking.tsx:6: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.booking.tsx:11: import { CENTRES, CROPS, SLOTS, VEHICLES, type CropId } from "@/lib/demo-data";
+src\routes\app.booking.tsx:47: const centre = CENTRES.find((c) => c.id === centreId)!;
+src\routes\app.booking.tsx:168: {CENTRES.map((c) => (
+src\routes\app.booking.tsx:189: <Link to="/app/centres">{t("action.findCentre")} →</Link>
+src\routes\app.centres.tsx:5: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.centres.tsx:9: import { CENTRES } from "@/lib/demo-data";
+src\routes\app.centres.tsx:13: export const Route = createFileRoute("/app/centres")({
+src\routes\app.centres.tsx:20: "Compare nearby procurement centres by distance, live queue length and expected waiting time, with an AI recommendation.",
+src\routes\app.centres.tsx:29: component: CentresPage,
+src\routes\app.centres.tsx:32: function CentresPage() {
+src\routes\app.centres.tsx:35: const best = CENTRES.reduce((a, b) => (b.waitMin < a.waitMin ? b : a));
+src\routes\app.centres.tsx:39: <SectionTitle title={t("action.findCentre")} subtitle="Nearby procurement centres" />
+src\routes\app.centres.tsx:67: {CENTRES.map((c) => (
+src\routes\app.checkin.tsx:5: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.checkin.tsx:134: Mock GPS data is used for this prototype.
+src\routes\app.index.tsx:22: import { CROPS } from "@/lib/demo-data";
+src\routes\app.index.tsx:28: { title: "Farmer Dashboard — SAHI DAAM" },
+src\routes\app.index.tsx:34: { property: "og:title", content: "Farmer Dashboard — SAHI DAAM" },
+src\routes\app.index.tsx:41: component: FarmerHome,
+src\routes\app.index.tsx:51: { to: "/app/centres", key: "action.findCentre", icon: MapPin },
+src\routes\app.index.tsx:56: function FarmerHome() {
+src\routes\app.journey.tsx:15: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.journey.tsx:19: import { CROPS } from "@/lib/demo-data";
+src\routes\app.payment.tsx:4: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.payment.tsx:7: import { CROPS, PAYMENT_STEPS, PRICES } from "@/lib/demo-data";
+src\routes\app.prices.tsx:6: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.prices.tsx:14: import { CROPS, DISTRICTS, PRICE_TREND, PRICES } from "@/lib/demo-data";
+src\routes\app.prices.tsx:25: "Compare demo market rates for soybean, cotton, rice, wheat, maize and pulses across Maharashtra districts and markets.",
+src\routes\app.prices.tsx:54: <SectionTitle title={t("prices.title")} subtitle={t("prices.demo")} />
+src\routes\app.prices.tsx:59: <span className="font-bold">{t("prices.demo")}</span> — values shown are illustrative
+src\routes\app.prices.tsx:133: No demo prices match these filters.
+src\routes\app.profile.tsx:4: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.profile.tsx:9: import { CENTRES, CROPS } from "@/lib/demo-data";
+src\routes\app.profile.tsx:19: "Farmer profile with village, district, land area, registered crops, vehicle and preferred procurement centre.",
+src\routes\app.profile.tsx:35: const centre = CENTRES.find((c) => c.id === profile.centreId) ?? CENTRES[0]!;
+src\routes\app.queue.tsx:4: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.queue.tsx:23: content: "Live token queue with smart arrival guidance so farmers never wait in line.",
+src\routes\app.reroute.tsx:5: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.reroute.tsx:9: import { CENTRES } from "@/lib/demo-data";
+src\routes\app.reroute.tsx:35: const alt = CENTRES.find((c) => c.id === "c-b")!;
+src\routes\app.reroute.tsx:99: <Link to="/app/centres">View Other Centres</Link>
+src\routes\app.reroute.tsx:104: {t("prices.demo")} — alerts are simulated for this prototype.
+src\routes\app.store.tsx:5: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.store.tsx:6: import { STORE_CATEGORIES, STORE_PRODUCTS } from "@/lib/demo-data";
+src\routes\app.store.tsx:21: content: "A catalogue of government-approved agricultural inputs for farmers.",
+src\routes\app.token.tsx:4: import { SectionTitle } from "@/components/farmer/FarmerShell";
+src\routes\app.token.tsx:7: import { CROPS } from "@/lib/demo-data";
+src\routes\app.tsx:3: import { FarmerShell } from "@/components/farmer/FarmerShell";
+src\routes\app.tsx:6: component: FarmerLayout,
+src\routes\app.tsx:9: function FarmerLayout() {
+src\routes\app.tsx:11: <FarmerShell>
+src\routes\app.tsx:13: </FarmerShell>
+src\routes\gov.tsx:33: GOV_CENTRES,
+src\routes\gov.tsx:37: } from "@/lib/demo-data";
+src\routes\gov.tsx:47: "District-level monitoring of procurement centres: live load status, crop-wise procurement, waiting times and payment delays.",
+src\routes\gov.tsx:80: Maharashtra · Live monitoring of {GOV_STATS.totalCentres} procurement centres
+src\routes\gov.tsx:95: <StatTile label="Total Farmers" value={GOV_STATS.totalFarmers} icon={<Users className="size-4" />} />
+src\routes\gov.tsx:96: <StatTile label="Total Centres" value={GOV_STATS.totalCentres} icon={<Building2 className="size-4" />} />
+src\routes\gov.tsx:118: {GOV_CENTRES.map((c) => (
+src\routes\gov.tsx:193: <Chart title="Weekly farmer arrivals">
+src\routes\gov.tsx:199: <Line type="monotone" dataKey="farmers" name="Farmers" stroke="var(--chart-2)" strokeWidth={3} />
+src\routes\gov.tsx:264: {GOV_CENTRES.map((c) => (
+src\routes\gov.tsx:278: <p className="text-xs text-muted-foreground">Queue {c.queue} farmers</p>
+src\routes\gov.tsx:283: Demo data — figures are illustrative prototype values for the Smart India Hackathon demo.
+src\routes\helpline.tsx:11: import { createBooking, lookupBooking } from "@/lib/bookings.functions";
+src\routes\helpline.tsx:18: { title: "शेतकरी हेल्पलाइन — SAHI DAAM Farmer Helpline" },
+src\routes\helpline.tsx:22: "No smartphone? Call the SAHI DAAM farmer helpline and an operator books your procurement slot and reads out your token number.",
+src\routes\helpline.tsx:27: content: "Operator-assisted procurement slot booking for farmers without a smartphone.",
+src\routes\helpline.tsx:53: farmerName: v.farmerName,
+src\routes\helpline.tsx:55: farmerId: v.farmerId || null,
+src\routes\helpline.tsx:109: <p className="text-sm font-semibold text-primary">Farmer Helpline</p>
+src\routes\index.tsx:28: { title: "SAHI DAAM â€” Har Fasal, Sahi Daam | Smart Procurement for Farmers" },
+src\routes\index.tsx:38: "AI-powered smart agricultural procurement: slots, live queue, crop prices and payment tracking for Indian farmers.",
+src\routes\index.tsx:191: <UserPlus className="size-5" /> {t("auth.newFarmer")}
+src\routes\index.tsx:221: <Phone className="size-6" /> ðŸ“ž à¤¶à¥‡à¤¤à¤•à¤°à¥€ à¤¹à¥‡à¤²à¥à¤ªà¤²à¤¾à¤‡à¤¨ / Farmer Helpline
+src\routes\ivr.tsx:16: import { createBooking, lookupBooking } from "@/lib/bookings.functions";
+src\routes\ivr.tsx:17: import { CENTRES } from "@/lib/demo-data";
+src\routes\ivr.tsx:28: "Farmers with basic keypad phones can call SAHI DAAM, choose a language and book a procurement slot, check token, queue or payment — token sent by SMS.",
+src\routes\ivr.tsx:51: | "centres"
+src\routes\ivr.tsx:103: farmerName: "",
+src\routes\ivr.tsx:132: setForm((f) => ({ ...f, farmerName: "", mobile: "", village: "" }));
+src\routes\ivr.tsx:141: farmerName: finalForm.farmerName,
+src\routes\ivr.tsx:144: farmerId: null,
+src\routes\ivr.tsx:164: if (step === "name") patch.farmerName = value;
+src\routes\ivr.tsx:300: if (m.key === "4") setScreen("centres");
+src\routes\ivr.tsx:432: {screen === "centres" && (
+src\routes\ivr.tsx:435: {CENTRES.map((c) => (
+src\routes\register.tsx:17: import { useStore, type FarmerProfile } from "@/lib/app-store";
+src\routes\register.tsx:18: import { CENTRES, CROPS, DISTRICTS, STATES, VEHICLES, type CropId } from "@/lib/demo-data";
+src\routes\register.tsx:25: { title: "New Farmer Registration — SAHI DAAM" },
+src\routes\register.tsx:29: "Register as a farmer on SAHI DAAM with your village, crops, land area and preferred procurement centre.",
+src\routes\register.tsx:31: { property: "og:title", content: "New Farmer Registration — SAHI DAAM" },
+src\routes\register.tsx:34: content: "Simple farmer registration for smart procurement slot booking.",
+src\routes\register.tsx:46: const [form, setForm] = useState<FarmerProfile>({
+src\routes\register.tsx:58: const set = <K extends keyof FarmerProfile>(k: K, v: FarmerProfile[K]) =>
+src\routes\register.tsx:69: toast.error("Farmer name and a valid 10-digit mobile number are required");
+src\routes\register.tsx:100: <Field label="Farmer Name / शेतकऱ्याचे नाव">
+src\routes\register.tsx:104: placeholder="Ramesh Patil"
+src\routes\register.tsx:201: {CENTRES.map((c) => (
